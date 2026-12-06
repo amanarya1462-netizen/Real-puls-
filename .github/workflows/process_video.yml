@@ -1,0 +1,32 @@
+Name: Video Processing Pipeline
+
+On:
+  Push:
+    Branches: [main]
+  Workflow_dispatch:
+
+Jobs:
+  Process:
+    Runs-on: ubuntu-latest
+    Steps:
+      - Name: Checkout code
+        Uses: actions/checkout@v4
+
+      - Name: Set up Python
+        Uses: actions/setup-python@v5
+        With:
+          Python-version: '3.10'
+
+      - Name: Install dependencies
+        Run: |
+          Pip install yt-dlp ffmpeg-python
+          Sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - Name: Run processing script
+        Env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        Run: |
+          Python process_script.py
+
+
