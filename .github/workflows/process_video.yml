@@ -1,6 +1,9 @@
 name: Video Processing Pipeline
 
-on: [push, workflow_dispatch:]
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -25,7 +28,4 @@ jobs:
         SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
       run: |
         python process_script.py
-
-
-
 
