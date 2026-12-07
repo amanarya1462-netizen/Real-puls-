@@ -51,6 +51,7 @@ def extract_and_save_caption(media_url, output_txt='caption.txt'):
         f.write(subtitle_text)
 
 def process_video(input_path, output_path, logo_path):
+    os.makedirs('processed', exist_ok=True)
     video = VideoFileClip(input_path)
     logo = ImageClip(logo_path).set_duration(video.duration)
     logo = logo.resize(width=100)
