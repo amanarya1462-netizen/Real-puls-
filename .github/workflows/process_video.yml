@@ -23,7 +23,7 @@ jobs:
         pip install virtualenv
         virtualenv venv
         source venv/bin/activate
-        pip install supabase moviepy requests yt-dlp
+        pip install --force-reinstall supabase moviepy requests yt-dlp
 
     - name: Run Processing Script
       env:
