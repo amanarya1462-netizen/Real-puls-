@@ -13,12 +13,22 @@ def get_b2_bucket():
     b2.authorize_account('production', key_id, app_key)
     return b2.get_bucket_by_name('videos')
 
-def download_instagram_reels(media_url, output_template='input.mp4'):
+def setup_cookies():
+    cookies_data = os.environ.get('INSTAGRAM_COOKIES')
+    if cookies_data:
+        with open('cookies.txt', 'w', encoding='utf-8') as f:
+            f.write(cookies_data.strip())
+        return 'cookies.txt'
+    return None
+
+def download_instagram_reels(media_url, cookie_file, output_template='input.mp4'):
     ydl_opts = {
         'format': 'best',
         'outtmpl': output_template,
-        'cookiefile': 'Cookies.txt',
     }
+    if cookie_file and os.path.exists(cookie_file):
+        ydl_opts['cookiefile'] = cookie_file
+        
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(media_url, download=True)
         filename = ydl.prepare_filename(info)
@@ -56,7 +66,8 @@ if __name__ == '__main__':
         print("Error: MEDIA_URL environment variable is not set.")
         sys.exit(1)
 
-    downloaded_file, caption_text = download_instagram_reels(media_url)
+    cookie_file = setup_cookies()
+    downloaded_file, caption_text = download_instagram_reels(media_url, cookie_file)
     save_text_file(caption_text, 'caption.txt')
 
     processed_video = 'processed/output_video.mp4'
@@ -66,4 +77,4 @@ if __name__ == '__main__':
         bucket = get_b2_bucket()
         upload_to_b2(bucket, processed_video, 'processed_video.mp4')
         upload_to_b2(bucket, 'caption.txt', 'caption.txt')
-        
+
