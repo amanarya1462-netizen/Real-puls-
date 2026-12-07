@@ -6,9 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       media_url:
-        description: "Video URL to process"
-        required: false
-        default: "https://youtube.com/shorts/0CRJtyWQGVo"
+        description: "Instagram Reel URL to process"
+        required: true
 
 jobs:
   build:
@@ -29,10 +28,9 @@ jobs:
 
     - name: Run Processing Script
       env:
-        MEDIA_URL: ${{ github.event.inputs.media_url || 'https://youtube.com/shorts/0CRJtyWQGVo' }}
+        MEDIA_URL: ${{ github.event.inputs.media_url }}
         BACKBLAZE_KEY_ID: ${{ secrets.BACKBLAZE_KEY_ID }}
         BACKBLAZE_APP_KEY: ${{ secrets.BACKBLAZE_APP_KEY }}
       run: |
         python process_script.py
-        
 
