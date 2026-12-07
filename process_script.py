@@ -1,6 +1,6 @@
 import os
-import re import sys
-import urllib.request
+import sys
+importurllib.request
 import yt_dlp
 from b2sdk.v2 import B2Api, InMemoryAccountInfo
 from moviepy.editor import VideoFileClip, ImageClip, CompositeVideoClip
@@ -51,7 +51,11 @@ def upload_to_b2(bucket, file_path, destination_path):
     )
 
 if __name__ == '__main__':
-    media_url = os.environ.get('MEDIA_URL', 'https://www.instagram.com/reels/sample/')
+    media_url = os.environ.get('MEDIA_URL')
+    if not media_url:
+        print("Error: MEDIA_URL environment variable is not set.")
+        sys.exit(1)
+        
     downloaded_file, caption_text = download_instagram_reels(media_url, 'local_input.mp4')
     save_text_file(caption_text, 'caption.txt')
     
