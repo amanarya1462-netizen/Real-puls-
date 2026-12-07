@@ -2,3 +2,4 @@ b2sdk
 moviepy
 requests
 yt-dlp
+moviepy
