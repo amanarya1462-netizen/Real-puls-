@@ -8,7 +8,7 @@ on:
       media_url:
         description: "Video URL to process"
         required: false
-        default: "https://www.youtube.com/shorts/sample"
+        default: https://youtube.com/shorts/0CRJtyWQGVo?si=13_E1iO660WDrsyV
 
 jobs:
   build:
