@@ -28,8 +28,9 @@ jobs:
 
     - name: Run Processing Script
       env:
-        MEDIA_URL: ${{ github.event.inputs.media_url || 'https://www.instagram.com/reels/sample/' }}
-        BACKBLAZE_KEY_ID: ${{ secrets.BACKBLAZE_BACKBLAZE_APP_KEY }}
+        MEDIA_URL: ${{ github.event.inputs.media_url || 'https://www.instagram.com/reel/DgnJCJmBlR_/?plx=dme2amtwcmFiM3V6' }}
+        BACKBLAZE_KEY_ID: ${{ secrets.BACKBLAZE_KEY_ID }}
+        BACKBLAZE_APP_KEY: ${{ secrets.BACKBLAZE_APP_KEY }}
       run: |
         python process_script.py
 
