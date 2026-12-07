@@ -20,7 +20,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip setuptools wheel
-        pip install supabase moviepy requests yt-dlp
+        pip install supabase "moviepy==1.0.3" requests yt-dlp
 
     - name: Run Processing Script
       env:
