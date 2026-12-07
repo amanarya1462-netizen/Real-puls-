@@ -17,15 +17,15 @@ def download_instagram_reels(media_url, output_template='input.mp4'):
     ydl_opts = {
         'format': 'best',
         'outtmpl': output_template,
-        'skip_download': False,
-        'overwrite': True,
+        'cookiefile': 'Cookies.txt',
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(media_url, download=True)
         filename = ydl.prepare_filename(info)
-        base, _ = os.path.splitext(filename)
-        final_video = f'{base}.mp4' if os.path.exists(f'{base}.mp4') else filename
-        description = info.get('description', 'No caption available.')
+
+    base, _ = os.path.splitext(filename)
+    final_video = f'{base}.mp4' if os.path.exists(f'{base}.mp4') else filename
+    description = info.get('description', 'No caption available.')
     return final_video, description
 
 def save_text_file(text, output_txt='caption.txt'):
@@ -55,15 +55,15 @@ if __name__ == '__main__':
     if not media_url:
         print("Error: MEDIA_URL environment variable is not set.")
         sys.exit(1)
-        
-    downloaded_file, caption_text = download_instagram_reels(media_url, 'local_input.mp4')
+
+    downloaded_file, caption_text = download_instagram_reels(media_url)
     save_text_file(caption_text, 'caption.txt')
-    
+
     processed_video = 'processed/output_video.mp4'
     process_video(downloaded_file, processed_video, 'logo.png')
-    
+
     if os.path.exists(processed_video):
         bucket = get_b2_bucket()
-        upload_to_b2(bucket, processed_video, 'processed/output_video.mp4')
-        upload_to_b2(bucket, 'caption.txt', 'captions/caption.txt')
-
+        upload_to_b2(bucket, processed_video, 'processed_video.mp4')
+        upload_to_b2(bucket, 'caption.txt', 'caption.txt')
+        
