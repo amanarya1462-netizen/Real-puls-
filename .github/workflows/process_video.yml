@@ -3,7 +3,7 @@ name: Video Processing Pipeline
 on:
   push:
     branches: [ main ]
-  workflow_dispatch:
+    workflow_dispatch:
 
 jobs:
   build:
@@ -20,12 +20,12 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip setuptools wheel
-        pip install supabase "moviepy==1.0.3" requests yt-dlp
+        pip install supabase moviepy==1.0.3 requests yt-dlp
 
     - name: Run Processing Script
       env:
-        SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-        SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        BACKBLAZE_KEY_ID: ${{ secrets.BACKBLAZE_KEY_ID }}
+        BACKBLAZE_APP_KEY: ${{ secrets.BACKBLAZE_APP_KEY }}
       run: |
         python process_script.py
 
