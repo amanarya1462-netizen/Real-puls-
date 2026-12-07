@@ -8,7 +8,7 @@ on:
       media_url:
         description: "Video URL to process"
         required: false
-        default: https://youtube.com/shorts/0CRJtyWQGVo?si=13_E1iO660WDrsyV
+        default: "https://youtube.com/shorts/0CRJtyWQGVo"
 
 jobs:
   build:
@@ -29,9 +29,10 @@ jobs:
 
     - name: Run Processing Script
       env:
-        MEDIA_URL: ${{ github.event.inputs.media_url || 'https://www.youtube.com/shorts/sample' }}
+        MEDIA_URL: ${{ github.event.inputs.media_url || 'https://youtube.com/shorts/0CRJtyWQGVo' }}
         BACKBLAZE_KEY_ID: ${{ secrets.BACKBLAZE_KEY_ID }}
         BACKBLAZE_APP_KEY: ${{ secrets.BACKBLAZE_APP_KEY }}
       run: |
         python process_script.py
+        
 
