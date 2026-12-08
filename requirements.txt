@@ -1,5 +1,5 @@
-b2sdk
+lb2sdk
 moviepy
 requests
 yt-dlp
-moviepy
+moviepy==1.0.3
