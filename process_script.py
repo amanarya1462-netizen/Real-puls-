@@ -3,7 +3,7 @@ import sys
 import urllib.request
 import yt_dlp
 from b2sdk.v2 import B2Api, InMemoryAccountInfo
-from moviepy.editor import VideoFileClip, ImageClip, CompositeVideoClip
+from moviepy import VideoFileClip, ImageClip, CompositeVideoClip
 
 def get_b2_bucket():
     key_id = os.environ.get('BACKBLAZE_KEY_ID')
