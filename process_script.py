@@ -34,7 +34,6 @@ def download_instagram_reels(media_url, cookie_file, output_template='input_vide
         filename = ydl.prepare_filename(info)
         
     base, _ = os.path.splitext(filename)
-    # Completed the truncated line 37: fallback to filename if .mp4 doesn't exist
     final_video = f'{base}.mp4' if os.path.exists(f'{base}.mp4') else filename 
     description = info.get('description', 'No caption available.')
     return final_video, description
@@ -45,19 +44,12 @@ def save_text_file(text, output_txt='caption.txt'):
 
 def process_video(input_path, output_path, logo_path):
     os.makedirs('processed', exist_ok=True)
-    
-    # Load video
     video = VideoFileClip(input_path)
-    
-    # Load and configure logo
     logo = ImageClip(logo_path).set_duration(video.duration)
     logo = logo.resize(width=100)
     logo = logo.set_position(("right", "top"))
-    
-    # Composite and export
     final_video = CompositeVideoClip([video, logo])
     
-    # Completed the truncated line 52: added audio_codec and suppressed moviepy console spam
     final_video.write_videofile(
         output_path, 
         codec='libx264', 
@@ -65,7 +57,6 @@ def process_video(input_path, output_path, logo_path):
         logger=None 
     )
     
-    # Close clips to free memory
     video.close()
     logo.close()
     final_video.close()
@@ -76,21 +67,44 @@ def upload_to_b2(bucket, file_path, destination_path):
         file_name=destination_path
     )
 
+def process_url(media_url, cookie_file, bucket):
+    print(f"\n--- Processing URL: {media_url} ---")
+    try:
+        downloaded_file, caption_text = download_instagram_reels(media_url, cookie_file)
+        
+        # Sanitize filename for uniqueness
+        safe_name = media_url.split("/")[-2] if "/" in media_url else "reel"
+        
+        save_text_file(caption_text, f'caption_{safe_name}.txt')
+        
+        processed_video = f'processed/output_{safe_name}.mp4'
+        process_video(downloaded_file, processed_video, 'logo.png')
+        
+        if os.path.exists(processed_video):
+            upload_to_b2(bucket, processed_video, f'output_{safe_name}.mp4')
+            upload_to_b2(bucket, f'caption_{safe_name}.txt', f'caption_{safe_name}.txt')
+            print(f"Successfully processed and uploaded: {safe_name}")
+    except Exception as e:
+        print(f"Failed to process {media_url}: {str(e)}")
+
 if __name__ == '__main__':
-    media_url = os.environ.get('MEDIA_URL')
-    if not media_url:
-        print("Error: MEDIA_URL environment variable is not set.")
+    # 1. Try to get URL from command line argument (Dynamic Trigger)
+    # 2. Fallback to reading from a file named 'urls.txt'
+    urls_to_process = []
+    
+    if len(sys.argv) > 1:
+        # URL was passed via the workflow trigger
+        urls_to_process.append(sys.argv[1])
+    elif os.path.exists('urls.txt'):
+        # Read URLs from text file
+        with open('urls.txt', 'r') as f:
+            urls_to_process = [line.strip() for line in f if line.strip()]
+    else:
+        print("Error: No URL provided. Pass as an argument or add URLs to urls.txt.")
         sys.exit(1)
         
     cookie_file = setup_cookies()
-    downloaded_file, caption_text = download_instagram_reels(media_url, cookie_file)
-    save_text_file(caption_text, 'caption.txt')
+    b2_bucket = get_b2_bucket()
     
-    processed_video = 'processed/output_video.mp4'
-    process_video(downloaded_file, processed_video, 'logo.png')
-    
-    if os.path.exists(processed_video):
-        bucket = get_b2_bucket()
-        upload_to_b2(bucket, processed_video, 'processed_video.mp4')
-        upload_to_b2(bucket, 'caption.txt', 'caption.txt')
-        print("Upload successful!")
+    for url in urls_to_process:
+        process_url(url, cookie_file, b2_bucket)
