@@ -1,4 +1,4 @@
-lb2sdk
+b2sdk
 moviepy
 requests
 yt-dlp
