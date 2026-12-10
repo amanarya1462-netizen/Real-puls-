@@ -51,7 +51,7 @@ def mark_url_processed(item_id, status="completed", error_msg=None):
     if not api_url or not item_id:
         return
 
-    payload = json.dumps({"status": status, "error": error_msg}).encode("utf-8")
+    json.dumps({"status": "completed"}).encode("utf-8")
     req = urllib.request.Request(
         f"{api_url.rstrip('/')}/{urllib.parse.quote(str(item_id))}/status",
         data=payload,
